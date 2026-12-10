@@ -1,0 +1,43 @@
+.guide-backdrop{position:fixed;inset:0;background:transparent;z-index:23}
+.guide-panel{position:fixed;z-index:24;top:16px;left:16px;bottom:16px;width:416px;max-width:calc(100vw - 32px);display:flex;flex-direction:column;overflow:hidden;background:#fff;border:1px solid #dfeade;border-radius:9px;box-shadow:8px 10px 38px #18354320;transform:translateX(calc(-100% - 28px));transition:transform .24s ease}
+.guide-panel.open{transform:translateX(0)}
+.guide-panel-header{display:flex;align-items:center;gap:11px;min-height:72px;padding:13px 15px 12px 17px;background:linear-gradient(105deg,#f0fbf4,#f7fbff 75%,#f5f8ff);border-bottom:1px solid #e3ecf0;flex-shrink:0}
+.guide-brand-mark{width:38px;height:38px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(140deg,#21bdb7,#168fc4);box-shadow:0 4px 11px #20a8ae30;flex-shrink:0}
+.guide-brand-mark svg{width:27px;height:27px;fill:none;stroke:#fff;stroke-width:1.65;stroke-linejoin:round}
+.guide-panel-header h2{margin:0;font-size:16px;line-height:22px;color:#294352;font-weight:600}
+.guide-panel-header p{margin:1px 0 0;font-size:11px;line-height:16px;color:#8598a5}
+.guide-panel-actions{margin-left:auto;display:flex;align-items:center;gap:2px}
+.guide-panel-actions button{border:0;background:none;min-width:28px;min-height:28px;width:28px;height:28px;padding:0;color:#7d8c99;font-size:21px;line-height:1;border-radius:4px}
+.guide-panel-actions button:hover{color:#16a8ad;background:#e6f8f7}
+.guide-panel-content{flex:1;overflow:auto;padding:18px 17px 14px;background:#fff}
+.guide-welcome{display:flex;gap:10px;color:#526671;font-size:13px;line-height:1.7;padding:13px 14px;background:#f3faf8;border:1px solid #e0efec;border-radius:7px}
+.guide-welcome p{margin:0}.guide-welcome p+p{margin-top:6px}.guide-welcome b{color:#247c80;font-weight:600}
+.guide-avatar{width:28px;height:28px;display:grid;place-items:center;background:#16b1ac;color:#fff;border-radius:50%;font-size:13px;flex-shrink:0}
+.guide-context{display:flex;align-items:center;gap:8px;margin:16px 0 9px;color:#93a1aa;font-size:11px}
+.guide-context b{color:#55707e;font-size:12px;font-weight:500;background:#f3f6f9;border-radius:12px;padding:2px 9px}
+.guide-suggestions{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:17px}
+.guide-suggestions button{border:1px solid #dce9e8;background:#fff;color:#2f7f88;padding:5px 9px;min-height:29px;font-size:12px;border-radius:4px}
+.guide-suggestions button:hover{background:#f1fbfa;border-color:#5bc8c5;color:#088f92}
+.guide-conversation{display:flex;flex-direction:column;gap:11px}
+.guide-message{max-width:94%;padding:10px 12px;border-radius:6px;font-size:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.guide-message.assistant{align-self:flex-start;color:#375462;background:#f3f9fa;border:1px solid #e2eff1}
+.guide-message.user{align-self:flex-end;color:#fff;background:#26b6b4}
+.guide-message.assistant b{color:#177f83}
+.guide-composer{padding:11px 14px 12px;background:#f9fbfc;border-top:1px solid #e4edf0;flex-shrink:0}
+.guide-input-wrap{display:flex;align-items:flex-end;gap:8px;padding:7px 7px 7px 11px;background:#fff;border:1px solid #dce5ea;border-radius:6px}
+.guide-input-wrap:focus-within{border-color:#54c3c1;box-shadow:0 0 0 2px #00afad10}
+.guide-input-wrap textarea{flex:1;min-height:40px;height:40px;max-height:100px;resize:none;padding:4px 0;border:0;outline:0;box-shadow:none;color:#455967;font-size:13px;line-height:20px}
+.guide-input-wrap textarea::placeholder{color:#abb8c2}
+.guide-input-wrap button{min-width:55px;height:31px;min-height:31px;padding:3px 10px;font-size:12px}
+.guide-composer>p{margin:7px 0 0;color:#a0adb6;text-align:center;font-size:10px;line-height:15px}
+.guide-handle{display:none;border:0;background:#f4f9fb;color:#70909d;position:absolute;left:0;top:44%;width:22px;height:58px;padding:0;border-radius:6px 0 0 6px;min-height:0}
+body.guide-collapsed .guide-panel{left:-1px;top:100px;bottom:auto;width:38px;height:228px;border-radius:0 7px 7px 0;background:linear-gradient(180deg,#f0fbf8,#f8fbfd);box-shadow:3px 5px 16px #1e455120}
+
+body.guide-collapsed .guide-panel-header,body.guide-collapsed .guide-panel-content,body.guide-collapsed .guide-composer>p,body.guide-collapsed .guide-input-wrap{display:none}
+body.guide-collapsed .guide-panel.open{transform:translateX(0)}
+body.guide-collapsed .guide-composer{padding:0;border:0;background:transparent;flex:1}
+body.guide-collapsed .guide-handle{display:flex;align-items:center;justify-content:center;position:absolute;inset:0;width:100%;height:100%;border-radius:0 7px 7px 0}
+body.guide-collapsed .guide-handle span{font-size:27px;color:#1b9d9e}
+.guide-highlight{animation:guideFieldPulse 1.5s ease}
+@keyframes guideFieldPulse{0%,100%{background-color:transparent}30%,70%{background-color:#e9fbf8}}
+@media(max-width:700px){.guide-panel{top:10px;left:10px;bottom:10px;max-width:calc(100vw - 20px)}}

@@ -1,0 +1,4 @@
+.small-dialog.document-example-dialog{width:820px}
+.small-dialog.document-example-dialog>div{padding:18px 24px}
+.small-dialog.document-example-dialog .document-example-preview{display:block;background:#f4f7f7;border-radius:4px}
+#genericModal:has(.document-example-dialog){z-index:25}

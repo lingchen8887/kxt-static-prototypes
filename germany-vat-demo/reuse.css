@@ -1,0 +1,26 @@
+.reuse-overlay{z-index:19;padding:40px 48px}
+.reuse-dialog{width:1440px;max-width:100%;max-height:calc(100vh - 80px);background:#fff;border-radius:8px;box-shadow:0 10px 40px #17345429;display:flex;flex-direction:column;overflow:hidden;color:#252b34}
+.reuse-dialog>header{height:84px;min-height:84px;display:flex;align-items:center;justify-content:space-between;padding:0 42px;border-bottom:1px solid #e6e8ee}
+.reuse-dialog h2{font-size:26px;font-weight:600;line-height:1.4}
+.reuse-dialog>header .icon-button{color:#929cab;font-size:32px}
+.reuse-body{padding:40px 56px 48px;overflow:auto}
+.reuse-toolbar{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:28px}
+.reuse-search{display:flex;height:56px;width:468px;max-width:70%}
+.reuse-search input{font-size:22px;min-width:0;width:100%;border-radius:5px 0 0 5px;border-right:0;padding:12px 18px}
+.reuse-search input::placeholder{color:#919cac}
+.reuse-search button{width:58px;min-width:58px;border-radius:0 5px 5px 0;display:grid;place-items:center;padding:0}
+.reuse-search .icon{width:27px;height:27px;stroke-width:1.8}
+#addReuseCompany{font-size:22px;height:56px;min-width:158px;border-radius:5px;padding:8px 22px}
+.reuse-table-wrap{overflow:auto}
+.reuse-table{table-layout:fixed;width:100%;white-space:normal;border-collapse:collapse;color:#252b34}
+.reuse-table th{background:#f7f8fa;color:#252b34;font-size:22px;font-weight:600;padding:21px 28px;height:82px;border-bottom:1px solid #eff1f4}
+.reuse-table td{font-size:22px;color:#30353e;padding:22px 28px;height:82px;border-bottom:1px solid #edf0f4;line-height:1.5;overflow-wrap:anywhere}
+.reuse-table td:nth-child(2){font-family:Arial,"Microsoft YaHei",sans-serif;font-size:21px}
+.reuse-table .link{font-size:22px;white-space:nowrap;line-height:1.5}
+.reuse-empty td{text-align:center;height:240px;color:#9aa4b2;font-size:17px}
+.reuse-create-form{display:grid;gap:18px}
+.reuse-create-form label{display:block;font-size:14px;color:#626e7c}
+.reuse-create-form input{display:block;width:100%;margin-top:7px;font-size:14px}
+.reuse-create-form .error-message{margin:5px 0 0}
+.reuse-create-form input[aria-invalid=true]{border-color:#f1646d}
+@media(max-width:1400px){.reuse-table td,.reuse-table th,.reuse-table .link{font-size:18px}.reuse-table td:nth-child(2){font-size:18px}.reuse-table td,.reuse-table th{padding-left:20px;padding-right:20px}.reuse-body{padding:32px 40px 40px}}

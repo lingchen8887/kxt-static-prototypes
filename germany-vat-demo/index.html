@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>跨信通 · 德国VAT资料填写</title>
+	<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+	<link rel="stylesheet" href="style.css">
+	<link rel="stylesheet" href="document-example.css">
+	<link rel="stylesheet" href="progress.css">
+	<link rel="stylesheet" href="magnifier.css">
+	<link rel="stylesheet" href="reuse.css">
+	<link rel="stylesheet" href="materials.css">
+	<link rel="stylesheet" href="guide-panel.css">
+	<link rel="stylesheet" href="company.css">
+	<link rel="stylesheet" href="company-records.css">
+	<link rel="stylesheet" href="assets-workspace.css">
+</head>
+<body>
+	<div id="dashboard">
+		<aside class="portal-nav">
+			<div class="brand"><span class="seal">Tax</span><span>跨信通</span><img class="co-brand-logo" src="assets/company-brand.png" alt="跨信通"></div>
+			<nav id="portalMenu"></nav>
+		</aside>
+		<header class="portal-top"><span class="co-top-context"><svg class="icon" aria-hidden="true"><use href="#icon-panels-top-left"></use></svg>客户工作台</span><span class="co-top-spacer"></span><div>▤ 操作手册　 ▣ 实用工具　 ♧ 消息 <sup>12</sup>　 <span>🛒 购物车</span>　 <span class="avatar">林</span></div></header>
+		<main class="portal-main" id="workbench">
+			<img class="banner" src="assets/banner.png" alt="欧盟PPWR包装法注册，联系客户经理">
+			<section id="assetsWorkspace" class="assets-workspace" aria-label="合规资产" hidden>
+				<div class="asset-search-panel">
+					<div class="asset-search-row">
+						<label class="asset-search"><svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg><input id="assetSearch" placeholder="公司名称/法人名称/营业执照号" aria-label="公司名称、法人名称或营业执照号"></label>
+						<button class="primary" id="assetSearchButton">搜索</button>
+						<button id="assetResetButton">重置</button>
+					</div>
+				</div>
+				<section class="asset-list-panel">
+					<header class="asset-list-head"><div class="asset-head-actions"><button class="primary" id="assetCreateButton">新增公司</button></div></header>
+					<div class="asset-table-wrap">
+						<table class="asset-table">
+							<colgroup><col style="width:25%"><col style="width:26%"><col style="width:17%"><col style="width:9%"><col style="width:13%"><col style="width:10%"></colgroup>
+							<thead><tr><th>公司名称</th><th>公司英文名称</th><th>营业执照编码</th><th>VAT</th><th>产品合规</th><th>操作</th></tr></thead>
+							<tbody id="assetRecords"></tbody>
+						</table>
+					</div>
+					<div class="asset-empty" id="assetEmpty" hidden><svg class="icon" aria-hidden="true"><use href="#icon-inbox"></use></svg><strong>未找到符合条件的公司</strong><p>请调整公司名称、法人名称或营业执照号后重试。</p></div>
+					<footer class="asset-pagination"><span id="assetCount"></span><div id="assetPages"></div><select id="assetPageSize" aria-label="每页条数"><option value="10">10 条/页</option><option value="20">20 条/页</option><option value="50">50 条/页</option></select><label>跳至<input id="assetJump" type="number" min="1" aria-label="跳转页码">页</label></footer>
+				</section>
+			</section>
+			<div class="dashboard-grid">
+				<div>
+					<section class="band shortcuts"><h2>快捷入口</h2><div id="shortcuts"></div></section>
+						<section class="band todos">
+							<h2>我的待办</h2>
+						<div class="stats">
+							<div class="donut"><div>待办总数<br><b>56501</b></div></div>
+							<button class="stat" data-stat="待支付"><span class="stat-icon yellow">¥</span><span>待支付<b>39</b></span></button>
+							<button class="stat active" data-stat="待上传资料"><span class="stat-icon cyan">▤</span><span>待上传资料<b>55705</b></span></button>
+							<button class="stat" data-stat="待提交申报"><span class="stat-icon violet">▤</span><span>待提交申报 <i>!</i><b>668</b></span></button>
+							<button class="stat" data-stat="待续费"><span class="stat-icon blue">¥</span><span>待续费<b>89</b></span></button>
+						</div>
+						<div class="filters"><select id="countryFilter" aria-label="国家"><option>德国</option><option>全部国家</option></select><input id="search" placeholder="公司名称/待处理编号" aria-label="公司名称或待处理编号"><button class="primary" id="searchButton">搜索</button><button id="resetSearch">重置</button></div>
+						<div class="table-wrap"><table><thead><tr><th>服务单号</th><th>事项</th><th>公司名称</th><th>国家/地区</th><th>需要处理</th><th>操作</th></tr></thead><tbody id="records"></tbody></table></div>
+						<div class="pagination"><span id="resultCount"></span><button aria-label="上一页" disabled>‹</button><button class="current">1</button><button aria-label="下一页" disabled>›</button><select aria-label="每页条数"><option>5 条/页</option></select></div>
+					</section>
+					<section class="band progress-query" aria-labelledby="progressHeading">
+						<div class="progress-filters">
+							<h2 id="progressHeading">进度查询</h2>
+							<select id="progressType" aria-label="进度服务类型"><option value="">服务类型</option><option>VAT税号申请</option></select>
+							<select id="progressCountry" aria-label="进度国家或地区"><option value="">国家/地区</option><option>德国</option></select>
+							<select id="progressStatus" aria-label="进度状态"></select>
+							<input id="progressKeyword" aria-label="进度公司或服务单号" placeholder="公司/服务单号">
+							<button class="primary" id="progressSearch">搜索</button><button id="progressReset">重置</button>
+						</div>
+						<div class="progress-table-wrap"><table class="progress-table"><colgroup><col style="width:18%"><col style="width:9%"><col style="width:14%"><col style="width:20%"><col style="width:17%"><col style="width:22%"></colgroup><thead><tr><th>公司名称</th><th>国家/地区</th><th>服务类型</th><th>服务单号</th><th>当前状态</th><th>操作</th></tr></thead><tbody id="progressRecords"></tbody></table></div>
+						<div class="pagination" id="progressPagination"><span id="progressCount"></span><button id="progressPrev" aria-label="进度上一页">‹</button><span id="progressPages"></span><button id="progressNext" aria-label="进度下一页">›</button><select id="progressPageSize" aria-label="进度每页条数"><option value="5">5 条/页</option><option value="10">10 条/页</option><option value="20">20 条/页</option></select></div>
+					</section>
+				</div>
+				<section class="band calendar"><div class="calendar-heading"><h2>合规日历</h2><button class="link" id="calendarMore">更多 »</button></div><div class="month-nav"><button id="prevMonth" aria-label="上个月">‹</button><b id="calendarMonth"></b><button id="nextMonth" aria-label="下个月">›</button><button class="link today" id="todayButton">回到今日</button></div><div id="calendarGrid"></div><div class="calendar-detail"><p id="calendarDate">2026年12月03日</p><div class="empty-calendar"><span class="calendar-art">⌕</span><span>暂无待办事项</span></div><button class="create-event" id="createEvent">＋ 创建事项</button></div></section>
+			</div>
+			<footer class="copyright">粤ICP备18006826号-2　 |　Copyright © 2018 深圳跨信通科技有限公司　 |　隐私政策</footer>
+		</main>
+		<main id="companyWorkspace" class="portal-main co-workspace" hidden aria-label="公司详情"></main>
+	</div>
+	<div id="editor" hidden>
+		<header class="editor-top"><div class="editor-top-inner"><button class="back-title" id="backButton"><span>‹</span> 上传资料</button><div class="top-actions"><span id="saveStatus"></span><button id="cancelButton">取消</button><button id="saveButton">保存</button><button class="primary" id="submitButton">提交</button></div></div></header>
+		<div class="editor-tools"><span id="serviceLabel">德国VAT注册+申报</span><button class="link ai-guide-entry" id="guideButton">跨小通 AI 引路</button><button class="link" id="materialsButton">准备材料清单</button><button class="outline" id="reuseButton">资料复用</button></div>
+		<div class="editor-layout">
+			<nav class="section-nav" id="sectionNav"></nav>
+			<form id="materialForm" novalidate><div id="formSections"></div></form>
+		</div>
+	</div>
+	<div class="overlay" id="reminder" hidden>
+		<section class="reminder-dialog" role="dialog" aria-modal="true" aria-labelledby="reminderTitle">
+			<header><h2 id="reminderTitle">德国VAT注册提醒</h2><button class="icon-button" id="closeReminder" aria-label="关闭">×</button></header>
+			<div class="reminder-body"><div class="warning-symbol">!</div><p>请按要求准备德国VAT注册资料，确保填写信息真实、准确、完整，并与上传文件保持一致。</p><p>您的资料均为税局要求，您的资料越完整、越正确，越有助于您的下号效率提升</p><p class="red">请确认已了解上述事项后继续填写。</p><label class="acknowledge"><input type="checkbox" id="acknowledge">我已知晓</label></div>
+			<footer><button id="laterButton">稍后填写</button><button class="primary" id="continueButton" disabled>继续填写</button></footer>
+		</section>
+	</div>
+	<div class="overlay" id="genericModal" hidden><section class="small-dialog" role="dialog" aria-modal="true" aria-labelledby="genericTitle"><header><h2 id="genericTitle"></h2><button class="icon-button" id="closeGeneric" aria-label="关闭">×</button></header><div id="genericBody"></div><footer id="genericActions"></footer></section></div>
+	<div class="overlay progress-overlay" id="progressModal" hidden>
+		<section class="progress-dialog" role="dialog" aria-modal="true" aria-labelledby="progressTitle">
+			<header><h2 id="progressTitle">查看服务进度</h2><button class="icon-button" id="closeProgress" aria-label="关闭服务进度">×</button></header>
+			<div class="progress-dialog-body">
+				<div class="progress-overview"><div class="progress-summary"><div class="status-orbit"><span id="progressCurrent"></span></div><div class="urge-row"><button class="outline" id="urgeProgress">催进度</button><span class="urge-info" title="提醒资料专员关注当前服务进度">i</span></div></div><ol class="phase-track" id="phaseTrack"></ol></div>
+				<div class="progress-details"><section><h3>服务单信息</h3><dl id="progressServiceInfo"></dl></section><section><h3>进度明细</h3><ol class="progress-timeline" id="progressTimeline"></ol></section></div>
+			</div>
+			<footer><button id="closeProgressFooter">关闭</button></footer>
+		</section>
+	</div>
+	<div class="overlay reuse-overlay" id="reuseModal" hidden>
+		<section class="reuse-dialog" role="dialog" aria-modal="true" aria-labelledby="reuseTitle">
+			<header><h2 id="reuseTitle">资料复用</h2><button class="icon-button" id="closeReuse" aria-label="关闭资料复用">×</button></header>
+			<div class="reuse-body">
+				<div class="reuse-toolbar"><div class="reuse-search"><input id="reuseKeyword" placeholder="请输入内容" aria-label="搜索公司名称、营业执照号码或法人名称"><button class="primary" id="searchReuse" aria-label="搜索公司"></button></div><button class="primary" id="addReuseCompany">新增公司</button></div>
+				<div class="reuse-table-wrap"><table class="reuse-table"><colgroup><col style="width:32%"><col style="width:32%"><col style="width:22%"><col style="width:14%"></colgroup><thead><tr><th>公司名称</th><th>营业执照号码</th><th>法人名称</th><th>操作</th></tr></thead><tbody id="reuseRecords"></tbody></table></div>
+			</div>
+		</section>
+	</div>
+	<div class="overlay materials-overlay" id="materialsModal" hidden>
+		<section class="materials-dialog" role="dialog" aria-modal="true" aria-labelledby="materialsTitle">
+			<header><h2 id="materialsTitle">材料准备清单</h2><button class="icon-button" id="closeMaterials" aria-label="关闭材料准备清单">×</button></header>
+			<div class="materials-body"><table class="materials-table"><colgroup><col style="width:14%"><col style="width:25%"><col style="width:14%"><col style="width:33%"><col style="width:14%"></colgroup><thead><tr><th>模块</th><th>材料名称</th><th>是否必填</th><th>格式</th><th>示例</th></tr></thead><tbody id="materialsRows"></tbody></table></div>
+			<footer><button class="primary" id="startMaterials">去填资料</button></footer>
+		</section>
+	</div>
+	<div class="guide-backdrop" id="guideBackdrop" hidden></div>
+	<aside class="guide-panel" id="guidePanel" role="dialog" aria-modal="true" aria-labelledby="guidePanelTitle" hidden>
+		<header class="guide-panel-header"><div class="guide-brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 4 26 10v12L16 28 6 22V10z"/><path d="M11 16h10M16 11v10"/></svg></div><div><h2 id="guidePanelTitle">跨小通 · AI 引路</h2><p>德国VAT资料填写助手</p></div><div class="guide-panel-actions"><button type="button" class="guide-minimize" id="guideMinimize" title="收起" aria-label="收起跨小通">−</button><button type="button" class="guide-close" id="guideClose" title="关闭" aria-label="关闭跨小通">×</button></div></header>
+		<div class="guide-panel-content">
+			<div class="guide-welcome"><div class="guide-avatar" aria-hidden="true">通</div><div><p><b>您好，我是跨小通。</b>我可以在当前填写页为您说明资料要求、定位对应字段，并提醒容易遗漏的内容。</p><p>请直接告诉我您遇到的问题，或点击下方常用问题。</p></div></div>
+			<div class="guide-context"><span>当前正在查看</span><b id="guideTopic">德国VAT资料填写</b></div>
+			<div class="guide-suggestions" id="guideSuggestions"></div>
+			<div class="guide-conversation" id="guideConversation" aria-live="polite"></div>
+		</div>
+		<footer class="guide-composer"><div class="guide-input-wrap"><textarea id="guideInput" rows="2" maxlength="300" placeholder="告诉我您需要填写、核对或修改的资料…"></textarea><button type="button" class="primary" id="guideSend" aria-label="发送给跨小通">发送</button></div><p>跨小通为演示助手，内容仅供参考，请以实际资料要求为准。</p><button type="button" class="guide-handle" id="guideHandle" aria-label="收起跨小通"><span>‹</span></button></footer>
+	</aside>
+	<div id="toast" role="status" hidden></div>
+	<div class="overlay progress-overlay" id="progressMaterialModal" hidden>
+		<section class="progress-material-dialog" role="dialog" aria-modal="true" aria-labelledby="progressMaterialTitle">
+			<header><div><h2 id="progressMaterialTitle"></h2><p id="progressMaterialSubtitle"></p></div><button class="icon-button" id="closeProgressMaterial" aria-label="关闭服务单档案">×</button></header>
+			<nav class="progress-material-tabs" id="progressMaterialTabs" role="tablist" aria-label="服务单档案">
+				<button type="button" class="is-active" data-material-tab="basic" role="tab" aria-selected="true">基础资料</button>
+				<button type="button" data-material-tab="credentials" role="tab" aria-selected="false">办理凭证</button>
+				<button type="button" data-material-tab="tax" role="tab" aria-selected="false">税号结果</button>
+			</nav>
+			<div class="progress-material-body" id="progressMaterialBody"></div>
+			<footer><button id="backProgressMaterial">返回进度查询</button></footer>
+		</section>
+	</div>
+	<script src="assets/icons.js"></script>
+	<script src="company-data.js"></script>
+	<script src="assets-workspace.js"></script>
+	<script src="app.js"></script>
+	<script src="guide-panel.js"></script>
+	<script src="progress.js"></script>
+	<script src="magnifier.js"></script>
+	<script src="reuse.js"></script>
+	<script src="materials.js"></script>
+	<script src="company-records.js"></script>
+	<script src="company.js"></script>
+</body>
+</html>
