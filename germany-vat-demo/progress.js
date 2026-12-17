@@ -2,7 +2,8 @@
 	const phases=CompanyData.phases;
 	const exceptions=new Set(['已驳回','交付驳回','注册失败','下号异常']);
 	const records=CompanyData.progressRows;
-	let currentPage=1,results=records,selectedRecord=null,returnFocus=null;
+	let currentPage=1,results=records,selectedRecord=null,returnFocus=null,currentDesign='strip';
+	const remindedRecords=new Set();
 	let conditions={type:'',country:'',status:'',keyword:''};
 	$('#progressStatus').innerHTML='<option value="">状态</option>'+phases.map(phase=>`<optgroup label="${phase.name}">${phase.states.map(status=>`<option>${status}</option>`).join('')}</optgroup>`).join('');
 	function statusClass(status){return exceptions.has(status)?'exception':status==='已下号'?'complete':'';}
@@ -147,19 +148,56 @@
 	$('#progressPages').onclick=event=>{const button=event.target.closest('[data-progress-page]');if(button){currentPage=Number(button.dataset.progressPage);render();}};
 	function openProgress(record,trigger){
 		selectedRecord=record;returnFocus=trigger;
-		$('#phaseTrack').innerHTML=phases.map((phase,index)=>{
+		renderProgressVariant();
+		$('#progressModal').dataset.recordId=record.id;
+		$('#progressModal').hidden=false;document.body.style.overflow='hidden';$('#closeProgress').focus();
+	}
+	function renderProgressVariant(){
+		const record=selectedRecord;
+		if(!record)return;
+		const isComplete=record.status==='已下号';
+		const reminded=remindedRecords.has(record.id);
+		const designCopy={
+			strip:'状态摘要置于流程上方，适合快速确认完成时间与催办入口。',
+			card:'以结果卡突出完成时间或预计完成时间，适合强调下一步动作。',
+			split:'左右分栏承载流程与服务单摘要，适合信息密度较高的场景。',
+			ops:'以运营摘要条串联节点、时间与催办，适合后续扩展更多服务信息。'
+		}[currentDesign];
+		const action=isComplete
+			?'<span class="progress-complete-state"><svg class="icon" aria-hidden="true"><use href="#icon-circle-check"></use></svg>服务已完成</span>'
+			:`<button type="button" class="progress-remind-button${reminded?' is-sent':''}" data-progress-remind ${reminded?'disabled':''}><svg class="icon" aria-hidden="true"><use href="#icon-clock-3"></use></svg>${reminded?'已催一催':'催一催'}</button>`;
+		const summary=`<div class="progress-time-summary ${isComplete?'is-complete':'is-pending'}"><div class="progress-time-icon"><svg class="icon" aria-hidden="true"><use href="#icon-${isComplete?'circle-check':'clock'}"></use></svg></div><div class="progress-time-copy"><span>${isComplete?'完成时间':'预计完成时间'}</span><strong>${isComplete?record.completionTime:record.estimatedCompletion}</strong><small>${isComplete?'该服务单已完成，结果可在“税号结果”中查看。':'预计时间仅供参考，实际进度以税局审核及资料完整度为准。'}</small></div><div class="progress-time-action">${action}</div></div>`;
+		const phasesMarkup=`<ol class="phase-track" id="phaseTrack" aria-label="服务流程节段">${phases.map((phase,index)=>{
 			const done=index<record.phase||(record.status==='已下号'&&index===record.phase);
 			const active=index===record.phase&&record.status!=='已下号';
 			return `<li class="${done?'done':''} ${active?'active':''} ${active&&exceptions.has(record.status)?'exception':''}" ${active?'aria-current="step"':''}><div class="phase-circle">${done?'✓':index+1}</div><div class="phase-label">${phase.name}</div></li>`;
-		}).join('');
-		$('#phaseStates').innerHTML=phases[record.phase].states.map(status=>{
+		}).join('')}</ol><div class="phase-substates" id="phaseStates" aria-label="当前节段状态">${phases[record.phase].states.map(status=>{
 			const state=status===record.status?'active':'future';
 			return `<span class="phase-substate ${state}">${state==='active'?icon('check'):''}${status}</span>`;
-		}).join('');
-		$('#progressServiceInfo').innerHTML=[['国家/地区',record.country],['服务单号',record.id],['服务类型',record.type],['服务时长','1年'],['公司名称',record.company],['税号',record.tax]].map(([label,value])=>`<dt>${label}</dt><dd class="${['公司名称','税号'].includes(label)?'emphasis':''}">${value}</dd>`).join('');
-		$('#progressModal').hidden=false;document.body.style.overflow='hidden';$('#closeProgress').focus();
+		}).join('')}</div>`;
+		const serviceInfo=`<section class="progress-order-section"><h3>服务单信息</h3><dl id="progressServiceInfo">${[['国家/地区',record.country],['服务单号',record.id],['服务类型',record.type],['服务时长','1年'],['公司名称',record.company],['税号',record.tax]].map(([label,value])=>`<dt>${label}</dt><dd class="${['公司名称','税号'].includes(label)?'emphasis':''}">${value}</dd>`).join('')}</dl></section>`;
+		const intro=`<div class="progress-design-note"><svg class="icon" aria-hidden="true"><use href="#icon-layout-grid"></use></svg><span>${designCopy}</span></div>`;
+		let content;
+		if(currentDesign==='split'){
+			content=`${intro}<div class="progress-split-layout"><div class="progress-split-flow">${phasesMarkup}</div><div class="progress-split-summary">${summary}${serviceInfo}</div></div>`;
+		}else if(currentDesign==='card'){
+			content=`${intro}${phasesMarkup}<section class="progress-result-card">${summary}</section>${serviceInfo}`;
+		}else if(currentDesign==='ops'){
+			content=`${intro}<div class="progress-ops-summary"><div><span>当前状态</span><strong>${record.status}</strong></div><div><span>办理节点</span><strong>${phases[record.phase].name}</strong></div><div><span>${isComplete?'完成时间':'预计完成'}</span><strong>${isComplete?record.completionTime:record.estimatedCompletion}</strong></div><div class="progress-ops-action">${action}</div></div>${phasesMarkup}${serviceInfo}`;
+		}else{
+			content=`${intro}${summary}${phasesMarkup}${serviceInfo}`;
+		}
+		$('#progressVariantContent').innerHTML=content;
+		$('#progressModal').className=`overlay progress-overlay progress-design-${currentDesign}`;
 	}
 	function closeProgress(){ $('#progressModal').hidden=true;document.body.style.overflow='';returnFocus?.focus({preventScroll:true}); }
+	$('#progressDesignSwitcher').onclick=event=>{
+		const button=event.target.closest('[data-progress-design]');
+		if(!button)return;
+		currentDesign=button.dataset.progressDesign;
+		document.querySelectorAll('[data-progress-design]').forEach(item=>{item.classList.toggle('is-active',item===button);item.setAttribute('aria-selected',String(item===button));});
+		renderProgressVariant();
+	};
 	$('#progressRecords').onclick=event=>{
 		const material=event.target.closest('[data-progress-material]');
 		if(material){
@@ -167,9 +205,23 @@
 			if(record)openMaterial(event,record);
 			return;
 		}
+		const remind=event.target.closest('[data-progress-remind]');
+		if(remind&&selectedRecord){
+			remindedRecords.add(selectedRecord.id);
+			notify('已记录催办需求，服务专员会尽快跟进');
+			renderProgressVariant();
+			return;
+		}
 		const button=event.target.closest('[data-progress-id]');
 		if(button)openProgress(records.find(record=>record.id===button.dataset.progressId),button);
 	};
+	$('#progressVariantContent').addEventListener('click',event=>{
+		const remind=event.target.closest('[data-progress-remind]');
+		if(!remind||!selectedRecord)return;
+		remindedRecords.add(selectedRecord.id);
+		notify('已记录催办需求，服务专员会尽快跟进');
+		renderProgressVariant();
+	});
 	$('#closeProgress').onclick=$('#closeProgressFooter').onclick=closeProgress;
 	$('#closeProgressMaterial').onclick=$('#backProgressMaterial').onclick=closeMaterialProgress;
 	document.addEventListener('keydown',event=>{

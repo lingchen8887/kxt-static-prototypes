@@ -100,10 +100,17 @@
 	<div class="overlay progress-overlay" id="progressModal" hidden>
 		<section class="progress-dialog" role="dialog" aria-modal="true" aria-labelledby="progressTitle">
 			<header><h2 id="progressTitle">查看服务进度</h2><button class="icon-button" id="closeProgress" aria-label="关闭服务进度">×</button></header>
+			<div class="progress-design-toolbar" id="progressDesignSwitcher" aria-label="进度弹窗设计稿">
+				<span class="progress-design-label">设计稿</span>
+				<div class="progress-design-switcher" role="tablist" aria-label="选择进度弹窗设计稿">
+					<button type="button" class="is-active" data-progress-design="strip" role="tab" aria-selected="true">信息条增强</button>
+					<button type="button" data-progress-design="card" role="tab" aria-selected="false">阶段结果卡</button>
+					<button type="button" data-progress-design="split" role="tab" aria-selected="false">双栏摘要</button>
+					<button type="button" data-progress-design="ops" role="tab" aria-selected="false">运营摘要</button>
+				</div>
+			</div>
 			<div class="progress-dialog-body">
-				<ol class="phase-track" id="phaseTrack" aria-label="服务流程节段"></ol>
-				<div class="phase-substates" id="phaseStates" aria-label="当前节段状态"></div>
-				<section class="progress-order-section"><h3>服务单信息</h3><dl id="progressServiceInfo"></dl></section>
+				<div id="progressVariantContent"></div>
 			</div>
 			<footer><button id="closeProgressFooter">关闭</button></footer>
 		</section>

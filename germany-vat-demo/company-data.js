@@ -55,10 +55,14 @@
 	const progressCompanies = ['yuanhang', 'xinghai', 'chenguang', 'yunfan', 'jinlai'];
 	const progressRows = phases.flatMap(group => group.states).map((status, index) => {
 		const companyId = progressCompanies[index % progressCompanies.length];
+		const isComplete = status === '已下号';
+		const estimatedDays = 3 + (index % 4);
 		return {
 			id: `SV2611${30000000 + index * 1023}`, companyId, company: companyById.get(companyId).name,
 			country: '德国', type: 'VAT税号申请', status, phase: phases.findIndex(phase => phase.states.includes(status)),
-			tax: status === '已下号' ? 'DE123456789' : status === '部分下号' ? '德国本土税号：12/345/67890' : '-'
+			tax: status === '已下号' ? 'DE123456789' : status === '部分下号' ? '德国本土税号：12/345/67890' : '-',
+			completionTime: isComplete ? '2026-12-08 16:20' : '',
+			estimatedCompletion: isComplete ? '' : `2026-12-${String(10 + estimatedDays).padStart(2, '0')} 18:00`
 		};
 	});
 	const customerStatus = {
