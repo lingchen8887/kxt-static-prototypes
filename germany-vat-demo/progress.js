@@ -2,29 +2,7 @@
 	const phases=CompanyData.phases;
 	const exceptions=new Set(['已驳回','交付驳回','注册失败','下号异常']);
 	const records=CompanyData.progressRows;
-	const descriptions={
-		'待提交':'服务单已生成，请按照资料清单填写并提交注册资料。',
-		'已驳回':'提交资料已被驳回，请根据反馈核对并补充后重新提交。',
-		'待审核':'已收到您提交的资料，正在等待资料审核。',
-		'待二审':'资料已完成初审，等待二次审核。',
-		'已通过':'资料审核已通过。',
-		'交付驳回':'交付资料被驳回，请根据反馈补充或更正相关资料。',
-		'待制单':'资料已进入制单环节，等待生成申请资料包。',
-		'待复核资料包':'申请资料包已生成，等待复核。',
-		'待质检':'申请资料包等待质量检查。',
-		'待递交':'资料包已准备完成，等待递交。',
-		'待注册':'资料已递交，正在等待注册处理。',
-		'注册失败':'本次注册未成功，请联系资料专员核实原因及后续处理方式。',
-		'待下号':'注册流程已进入下号环节，等待税号结果。',
-		'下号异常':'下号结果存在异常，正在核实处理。',
-		'部分下号':'已收到部分税号结果，其余结果仍在处理中。',
-		'待税号质检':'税号结果已收到，等待核对税号信息。',
-		'已下号':'税号核对已完成，服务已下号。'
-	};
-	const doneMessages=['注册资料已提交','资料审核已完成','申请资料包制单已完成','注册资料已递交','注册环节已完成','税号已下发'];
-	const completionDates=['2026-11-20 10:18:32','2026-11-23 15:30:00','2026-11-24 11:42:16','2026-11-25 14:20:00','2026-11-27 16:35:20','2026-12-02 09:15:08'];
 	let currentPage=1,results=records,selectedRecord=null,returnFocus=null;
-	const urges=new Set();
 	let conditions={type:'',country:'',status:'',keyword:''};
 	$('#progressStatus').innerHTML='<option value="">状态</option>'+phases.map(phase=>`<optgroup label="${phase.name}">${phase.states.map(status=>`<option>${status}</option>`).join('')}</optgroup>`).join('');
 	function statusClass(status){return exceptions.has(status)?'exception':status==='已下号'?'complete':'';}
@@ -35,7 +13,7 @@
 	function openMaterial(event,record){
 		if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
 		const order=CompanyData.orders.find(item=>item.companyId===record.companyId&&item.id===record.id);
-		if(!order){notify('当前进度记录为独立演示数据，未关联可查看资料的服务单');return;}
+		if(!order){notify('当前进度记录为独立演示数据，未关联可查看详情的服务单');return;}
 		event.preventDefault();
 		returnFocus=event.currentTarget;
 		openMaterialProgress(order,record);
@@ -67,43 +45,46 @@
 		let activeTab='basic';
 		let rendered;
 		if(snapshot){
-			const meta=`<div class="co-r-material-meta"><div><span>资料状态</span>${ctx.badge(snapshot.status||'待上传资料','todo')}</div><div><span>提交时间</span><strong>${snapshot.providedAt}</strong></div><div><span>资料归属</span><strong>${ctx.esc(record.company)}</strong></div></div>`;
+			const meta=`<div class="drawer-info-bar"><div><span>资料状态</span><strong>${ctx.esc(snapshot.status||'待上传资料')}</strong></div><div><span>提交时间</span><strong>${ctx.esc(snapshot.providedAt)}</strong></div><div class="drawer-info-wide"><span>资料归属</span><strong>${ctx.esc(record.company)}</strong></div></div>`;
 			const groups=snapshot.groups.map((group,index)=>{
-				const fields=group.fields.map(([label,value])=>`<div class="co-r-material-row"><dt>${ctx.esc(label)}</dt><dd>${ctx.esc(value)}</dd></div>`).join('');
-				const files=group.files?.length?`<div class="co-r-material-files">${group.files.map((file,fileIndex)=>`<button type="button" class="co-r-material-file" data-material-preview="${ctx.esc(file.src)}" data-material-name="${ctx.esc(file.name)}" data-material-label="${ctx.esc(file.label)}"><span class="co-r-material-thumb"><img src="${ctx.esc(file.src)}" alt="${ctx.esc(file.label)}" data-material-index="${fileIndex}"></span><span class="co-r-material-file-copy"><strong>${ctx.esc(file.label)}</strong><small>${ctx.esc(file.name)}</small></span><span class="co-r-material-preview-link">预览${ctx.icon('eye')}</span></button>`).join('')}</div>`:'';
-				return `<section class="co-r-material-group" data-material-group="${ctx.esc(group.name)}"><header><span class="co-r-material-group-icon">${ctx.icon(group.icon)}</span><div><h3>${ctx.esc(group.name)}</h3><small>${group.files?.length?`${group.files.length} 份附件`:'仅资料字段'}</small></div><span class="co-r-material-order">${String(index+1).padStart(2,'0')}</span></header><div class="co-r-material-grid"><dl class="co-r-material-fields">${fields}</dl>${files}</div></section>`;
+				const fields=group.fields.map(([label,value])=>`<div class="drawer-field-row"><dt>${ctx.esc(label)}</dt><dd>${ctx.esc(value)}</dd></div>`).join('');
+				const files=group.files?.length?`<div class="drawer-file-list">${group.files.map((file,fileIndex)=>`<button type="button" class="drawer-file-row" data-material-preview="${ctx.esc(file.src)}" data-material-name="${ctx.esc(file.name)}" data-material-label="${ctx.esc(file.label)}"><span class="drawer-file-icon"><img src="${ctx.esc(file.src)}" alt="${ctx.esc(file.label)}" data-material-index="${fileIndex}"></span><span class="drawer-file-name">${ctx.esc(file.name)}</span><span class="drawer-file-actions">${ctx.icon('eye')}${ctx.icon('download')}</span></button>`).join('')}</div>`:'';
+				return `<section class="drawer-material-group" data-material-group="${ctx.esc(group.name)}"><header><h3>${ctx.esc(group.name)}</h3>${group.files?.length?`<small>共 ${group.files.length} 份</small>`:''}</header><div class="drawer-group-body">${files?files:''}<dl class="drawer-field-list">${fields}</dl></div></section>`;
 			}).join('');
-			rendered=`<div class="co-r-surface">${meta}${groups}</div>`;
+			rendered=`<div class="drawer-content">${meta}${groups}</div>`;
 		} else {
 			const upload=Number.isInteger(order.uploadIndex)&&order.uploadIndex>=0?`<button type="button" class="co-primary" data-co-upload="${ctx.esc(order.id)}">去填写资料</button>`:'';
 			rendered=`<div class="co-r-surface"><div class="co-r-material-meta"><div><span>资料状态</span>${ctx.badge('待上传资料','todo')}</div><div><span>服务单号</span><a href="${ctx.url('order',order.id)}">${ctx.esc(order.id)}</a></div><div><span>资料归属</span><strong>${ctx.esc(record.company)}</strong></div></div><section class="co-r-section"><header class="co-r-heading"><h3>办理概况</h3></header><div class="co-r-material-empty"><span class="co-r-material-empty-icon">${ctx.icon('folder-open')}</span><div><h3>尚未收到本服务单资料</h3><p>仅显示当前服务单已提交的资料。填写过程中尚未保存或仅保存在本页的内容不会出现在这里。</p>${upload}</div></div></section></div>`;
 		}
 		const phaseIndex=Math.max(0,phases.findIndex(phase=>phase.states.includes(order.rawStatus||order.status))>=0?phases.findIndex(phase=>phase.states.includes(order.rawStatus||order.status)):order.steps?.indexOf(order.stage)||0);
-		$('#progressMaterialTitle').textContent=`${order.title} · 服务单档案`;
+		$('#progressMaterialTitle').textContent=`${order.title}——服务单档案`;
 		$('#progressMaterialSubtitle').textContent=`服务单号 ${order.id} · ${record.company} · 当前节点 ${phases[phaseIndex]?.name||order.stage||'暂未记录'}`;
 		$('#progressMaterialBody').innerHTML=rendered;
 		renderMaterialTabs(record,activeTab);
 		$('#progressMaterialModal').dataset.orderId=order.id;
 		$('#progressMaterialModal').hidden=false;
 		document.body.style.overflow='hidden';
+		requestAnimationFrame(()=>$('#progressMaterialModal').classList.add('is-open'));
 		$('#closeProgressMaterial').focus();
 	}
 	function renderMaterialTabs(record,tab){
-		const counts={basic:1,credentials:record.credentials?.length||0,tax:record.taxResults?.length||0};
 		const labels={basic:'基础资料',credentials:'办理凭证',tax:'税号结果'};
-		$('#progressMaterialTabs').innerHTML=Object.entries(labels).map(([key,label])=>`<button type="button" class="${key===tab?'is-active':''}" data-material-tab="${key}" role="tab" aria-selected="${key===tab}">${label} <span>${counts[key]}</span></button>`).join('');
+		$('#progressMaterialTabs').innerHTML=Object.entries(labels).map(([key,label])=>`<button type="button" class="${key===tab?'is-active':''}" data-material-tab="${key}" role="tab" aria-selected="${key===tab}">${label}</button>`).join('');
 		$('#progressMaterialBody').hidden=tab!=='basic';
 		document.querySelectorAll('[data-material-panel]').forEach(panel=>panel.remove());
 		if(tab==='basic')return;
 		if(tab==='credentials'){
 			const rows=record.credentials||[];
-			$('#progressMaterialBody').insertAdjacentHTML('afterend',`<div class="progress-material-tab-empty" data-material-panel="credentials">${rows.length?`<div class="deliverable-list">${rows.map(item=>`<article class="deliverable"><div class="deliverable-title"><strong>${item.name}</strong><small>${item.type} · ${item.version} · 发布于 ${item.date}</small></div><button type="button" class="link deliverable-download" data-download="${item.name}">下载</button></article>`).join('')}</div>`:`<div class="co-r-material-empty"><span class="co-r-material-empty-icon">${icon('folder-open')}</span><div><h3>暂无办理凭证</h3><p>制单、递交或税局回执形成后，可在这里查看和下载。</p></div></div>`}</div>`);
+			$('#progressMaterialBody').insertAdjacentHTML('afterend',`<div class="progress-material-tab-empty drawer-tab-panel" data-material-panel="credentials">${rows.length?`<section class="drawer-doc-group"><h3>${ctxTitle(record)}</h3><div class="drawer-doc-list">${rows.map(item=>`<article class="drawer-doc-row"><span class="drawer-doc-badge">${icon('file-text')}</span><span class="drawer-doc-name">${item.name}</span><time>${item.date}</time><span class="drawer-doc-actions"><button type="button" class="drawer-icon-button" data-download="${item.name}" aria-label="下载${item.name}">${icon('download')}</button></span></article>`).join('')}</div></section>`:`<div class="co-r-material-empty"><span class="co-r-material-empty-icon">${icon('folder-open')}</span><div><h3>暂无办理凭证</h3><p>制单、递交或税局回执形成后，可在这里查看和下载。</p></div></div>`}</div>`);
 			return;
 		}
 		const rows=record.taxResults||[];
-		$('#progressMaterialBody').insertAdjacentHTML('afterend',`<div class="progress-material-tab-empty" data-material-panel="tax">${rows.length?`<div class="tax-result-grid">${rows.map(item=>`<section class="tax-result"><h3>${item.taxType}</h3><dl><dt>税号</dt><dd>${item.number}</dd><dt>生效日期</dt><dd>${item.validFrom}</dd><dt>状态</dt><dd>${item.status}</dd><dt>说明</dt><dd>${item.note}</dd></dl></section>`).join('')}</div>`:`<div class="co-r-material-empty"><span class="co-r-material-empty-icon">${icon('file-badge')}</span><div><h3>暂无税号结果</h3><p>税号生成并通过核对后会展示在这里；当前状态不代表已有税号。</p></div></div>`}</div>`);
+		$('#progressMaterialBody').insertAdjacentHTML('afterend',`<div class="progress-material-tab-empty drawer-tab-panel" data-material-panel="tax">${rows.length?`<div class="drawer-tax-list">${rows.map(item=>`<section class="drawer-tax-card"><h3>${item.taxType}</h3><dl><div><dt>税号</dt><dd>${item.number}</dd></div><div><dt>生效日期</dt><dd>${item.validFrom}</dd></div><div><dt>状态</dt><dd><span class="drawer-tax-state">${item.status}</span></dd></div><div><dt>文件</dt><dd><button type="button" class="drawer-file-row" data-material-preview="${fileSrc(record,item)}" data-material-label="${item.taxType}文件" data-material-name="${item.fileName||'税号文件.png'}"><span class="drawer-file-icon"><img src="${fileSrc(record,item)}" alt="${item.taxType}文件"></span><span class="drawer-file-name">${item.fileName||'税号文件.png'}</span><span class="drawer-file-actions">${icon('eye')}${icon('download')}</span></button></dd></div></dl></section>`).join('')}</div>`:`<div class="co-r-material-empty"><span class="co-r-material-empty-icon">${icon('file-badge')}</span><div><h3>暂无税号结果</h3><p>税号生成并通过核对后会展示在这里；当前状态不代表已有税号。</p></div></div>`}</div>`);
 	}
+	function ctxTitle(record){return '办理凭证';}
+	function fileSrc(record,item){return item.fileSrc||'assets/license.png';}
 	function closeMaterialProgress(){
+		$('#progressMaterialModal').classList.remove('is-open');
 		$('#progressMaterialModal').hidden=true;
 		document.body.style.overflow='';
 		returnFocus?.focus({preventScroll:true});
@@ -144,8 +125,8 @@
 		const visible=results.slice((currentPage-1)*pageSize,currentPage*pageSize);
 		$('#progressRecords').innerHTML=visible.length?visible.map(record=>{
 			const order=CompanyData.orders.find(item=>item.companyId===record.companyId&&item.id===record.id);
-			const orderLink=order?`<a class="progress-order-link" href="${materialHref(record)}" data-progress-material="${record.id}">${record.id}</a>`:`<span class="progress-order-disabled" title="该进度样例未关联可查看资料的服务单">${record.id}</span>`;
-			const action=`<a class="link progress-material-action" href="${materialHref(record)}" data-progress-material="${record.id}" aria-label="查看${record.id}服务单档案">查看资料</a>`;
+			const orderLink=order?`<a class="progress-order-link" href="${materialHref(record)}" data-progress-material="${record.id}">${record.id}</a>`:`<span class="progress-order-disabled" title="该进度样例未关联可查看详情的服务单">${record.id}</span>`;
+			const action=`<a class="link progress-material-action" href="${materialHref(record)}" data-progress-material="${record.id}" aria-label="查看${record.id}服务单详情">查看详情</a>`;
 			return `<tr><td><a class="co-home-name" href="#co/${encodeURIComponent(record.companyId)}/profile">${record.company}</a></td><td>${record.country}</td><td>${record.type}</td><td>${orderLink}</td><td><span class="progress-status ${statusClass(record.status)}">${record.status}</span></td><td><div class="progress-actions">${action}<button class="link progress-progress-action" data-progress-id="${record.id}">查看进度</button></div></td></tr>`;
 		}).join(''):'<tr><td colspan="6" style="text-align:center;height:180px;color:#9aa4b2">暂无符合条件的服务</td></tr>';
 		$('#progressCount').textContent=`共 ${results.length} 条数据`;
@@ -164,34 +145,19 @@
 	$('#progressPrev').onclick=()=>{currentPage--;render();};
 	$('#progressNext').onclick=()=>{currentPage++;render();};
 	$('#progressPages').onclick=event=>{const button=event.target.closest('[data-progress-page]');if(button){currentPage=Number(button.dataset.progressPage);render();}};
-	function timelineEntry(time,text,latest=false,exception=false,detail=''){
-		return `<li class="${latest?'latest':''} ${exception?'exception':''}"><time>${time}</time><span class="timeline-marker"></span><div class="timeline-copy">${text}${detail?`<small>${detail}</small>`:''}</div></li>`;
-	}
-	function renderTimeline(){
-		const record=selectedRecord;
-		const completed=record.status==='已下号';
-		const lines=[];
-		if(urges.has(record.id))lines.push(timelineEntry('2026-12-03 10:30:00','已发起催进度提醒',true,false,'已在本次演示中记录催办。'));
-		lines.push(timelineEntry('2026-12-02 10:00:00',descriptions[record.status],!urges.has(record.id),exceptions.has(record.status)));
-		for(let index=record.phase-1;index>=0;index--)lines.push(timelineEntry(completionDates[index],doneMessages[index]));
-		lines.push(timelineEntry('2026-11-19 09:20:00','服务单已生成，请按照系统提示提交相关资料。'));
-		$('#progressTimeline').innerHTML=lines.join('');
-		$('#urgeProgress').disabled=completed||urges.has(record.id);
-		$('#urgeProgress').textContent=urges.has(record.id)?'已催进度':'催进度';
-	}
 	function openProgress(record,trigger){
 		selectedRecord=record;returnFocus=trigger;
-		const currentClass=statusClass(record.status);
-		$('#progressCurrent').textContent=record.status;
-		$('#progressCurrent').classList.toggle('long-status',record.status.length>4);
-		$('.status-orbit').className='status-orbit '+currentClass;
 		$('#phaseTrack').innerHTML=phases.map((phase,index)=>{
 			const done=index<record.phase||(record.status==='已下号'&&index===record.phase);
 			const active=index===record.phase&&record.status!=='已下号';
-			return `<li class="${done?'done':''} ${active?'active':''} ${active&&exceptions.has(record.status)?'exception':''}" ${active?'aria-current="step"':''}><div class="phase-circle">${done?'✓':index+1}</div><div class="phase-label">${phase.name}</div><div class="phase-state">${index===record.phase?record.status:done?'已完成':'未开始'}</div><div class="phase-time">${done?completionDates[index].replace(' ','<br>'):index===record.phase?'2026-12-02<br>10:00:00':''}</div></li>`;
+			return `<li class="${done?'done':''} ${active?'active':''} ${active&&exceptions.has(record.status)?'exception':''}" ${active?'aria-current="step"':''}><div class="phase-circle">${done?'✓':index+1}</div><div class="phase-label">${phase.name}</div></li>`;
+		}).join('');
+		$('#phaseStates').innerHTML=phases[record.phase].states.map(status=>{
+			const state=status===record.status?'active':phases[record.phase].states.indexOf(status)<phases[record.phase].states.indexOf(record.status)?'done':'future';
+			return `<span class="phase-substate ${state} ${exceptions.has(status)?'exception':''}">${state==='active'?icon('check'):''}${status}</span>`;
 		}).join('');
 		$('#progressServiceInfo').innerHTML=[['国家/地区',record.country],['服务单号',record.id],['服务类型',record.type],['服务时长','1年'],['公司名称',record.company],['税号',record.tax]].map(([label,value])=>`<dt>${label}</dt><dd class="${['公司名称','税号'].includes(label)?'emphasis':''}">${value}</dd>`).join('');
-		renderTimeline();$('#progressModal').hidden=false;document.body.style.overflow='hidden';$('#closeProgress').focus();
+		$('#progressModal').hidden=false;document.body.style.overflow='hidden';$('#closeProgress').focus();
 	}
 	function closeProgress(){ $('#progressModal').hidden=true;document.body.style.overflow='';returnFocus?.focus({preventScroll:true}); }
 	$('#progressRecords').onclick=event=>{
@@ -206,7 +172,6 @@
 	};
 	$('#closeProgress').onclick=$('#closeProgressFooter').onclick=closeProgress;
 	$('#closeProgressMaterial').onclick=$('#backProgressMaterial').onclick=closeMaterialProgress;
-	$('#urgeProgress').onclick=()=>{if(!selectedRecord||urges.has(selectedRecord.id)||selectedRecord.status==='已下号')return;urges.add(selectedRecord.id);renderTimeline();notify('已记录催进度提醒');};
 	document.addEventListener('keydown',event=>{
 		const materialOpen=!$('#progressMaterialModal').hidden;
 		if(!materialOpen&&($('#progressModal').hidden||!$('#genericModal').hidden))return;

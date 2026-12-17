@@ -76,7 +76,7 @@
 		return `<div class="co-table-wrap"><table class="co-table co-orders-table"><thead><tr><th>服务项目 / 服务单号</th><th>服务分类</th><th>国家/地区</th><th>办理状态</th>${compact?'':'<th>最近更新</th>'}<th>操作</th></tr></thead><tbody>${rows.map(o=>{
 			const href=ctx.url('order',o.id),materials=ctx.url('materials',o.id),group=o.product==='WEEE'?'co-prod-epr':o.category==='续费服务'?'co-prod-renew':o.category==='基础服务'?'co-prod-vat':'co-prod-extra';
 			const canShowMaterials=!!ctx.materialsFor(o);
-			const action=canShowMaterials?`<a class="co-row-material${compact?' is-compact':''}" href="${materials}" aria-label="查看${esc(o.id)}资料"${compact?' title="查看资料"':''}>${symbol('folder-open')}<span>${compact?'资料':'查看资料'}</span></a>`:`<span class="co-row-material is-disabled" aria-disabled="true"${compact?' title="该服务单暂无可查看资料"':''}>${symbol('folder-open')}<span>${compact?'资料':'查看资料'}</span></span>`;
+			const action=canShowMaterials?`<a class="co-row-material${compact?' is-compact':''}" href="${materials}" aria-label="查看${esc(o.id)}详情"${compact?' title="查看详情"':''}>${symbol('folder-open')}<span>${compact?'详情':'查看详情'}</span></a>`:`<span class="co-row-material is-disabled" aria-disabled="true"${compact?' title="该服务单暂无可查看详情"':''}>${symbol('folder-open')}<span>${compact?'详情':'查看详情'}</span></span>`;
 			return `<tr><td><a class="co-order-ref" href="${href}"><span class="co-prod ${group}">${symbol(o.product==='WEEE'?'layers':o.category==='续费服务'?'refresh-cw':'file-text')}</span><span><strong>${esc(o.title)}</strong><small class="co-mono">${esc(o.id)}</small></span></a></td><td>${pill(o.category,categoryColors[o.category]||'base')}</td><td>${flag(o.country)}</td><td>${badge(o.status,tone(o))}</td>${compact?'':`<td class="co-date">${esc(o.updated.slice(0,10))}</td>`}<td><div class="co-row-actions">${action}<a class="co-row-go" href="${href}" aria-label="查看${esc(o.id)}详情" title="查看服务单详情">${symbol('chevron-right')}</a></div></td></tr>`;
 		}).join('')}</tbody></table></div>`;
 	}
@@ -121,7 +121,7 @@
 		const c=data.companies.find(co=>co.id===r.company);
 		if(!c || !r.valid){document.title='跨信通 · 公司详情';host.innerHTML=backBar('')+safeError(c);return;}
 		const ctx=ctxFor(c), section=r.section, leaf=['order','materials','shop','tax'].includes(section);
-		const leafName={order:'服务单详情',materials:'查看资料',shop:'店铺详情',tax:'税号详情'}[section]||'';
+		const leafName={order:'服务单详情',materials:'查看详情',shop:'店铺详情',tax:'税号详情'}[section]||'';
 		const active=parents[section]||section, title=leafName||tabs.find(t=>t[0]===active)?.[1];
 		document.title=`${title} · ${c.name} · 跨信通`;
 		let body;
@@ -131,7 +131,8 @@
 			body=rec?CompanyRecords[section](ctx,rec):safeError(c);
 		} else if (section==='orders'||section==='tasks') body=serviceList(ctx,section==='tasks');
 		else body=CompanyRecords[section](ctx);
-		host.innerHTML=backBar(leafName)+summary(ctx,leaf)+`<nav class="co-tabs" aria-label="公司档案栏目">${tabs.map(([key,name,ico])=>`<a href="${ctx.url(key)}"${key===active?' aria-current="page"':''}>${symbol(ico)}${name}</a>`).join('')}</nav><div class="co-content">${body}</div>`;
+		const profileNotice=active==='profile'?`<div class="co-profile-notice">${symbol('badge-info')}<span>资料用于德国 VAT 注册申请，请确保信息与证件一致。</span></div>`:'';
+		host.innerHTML=backBar(leafName)+profileNotice+summary(ctx,leaf)+`<nav class="co-tabs" aria-label="公司档案栏目">${tabs.map(([key,name,ico])=>`<a href="${ctx.url(key)}"${key===active?' aria-current="page"':''}>${symbol(ico)}${name}</a>`).join('')}</nav><div class="co-content">${body}</div>`;
 	}
 	function imageData(file) {
 		return new Promise((resolve,reject)=>{
@@ -211,7 +212,7 @@
 			profileEditing=true;profileDraft={...c,...(savedProfiles[c.id]||{})};profileErrors={};render();
 			for(const [key,src] of Object.entries(profileDraft.documentImages||{})){
 				const slot=host.querySelector(`[data-profile-preview][data-profile-slot="${key}"]`);
-				if(slot){slot.dataset.profilePreview=src;slot.dataset.profileLabel=key==='license'?'营业执照':key==='front'?'身份证人像面':'身份证国徽面';slot.querySelector('img').src=src;}
+				if(slot){slot.dataset.profilePreview=src;slot.dataset.profileLabel=key==='license'?'营业执照':key==='front'?'身份证人像面':'身份证国徽面';}
 			}
 			host.querySelector('[data-profile-save]')?.focus({preventScroll:true});
 			return;
@@ -282,9 +283,8 @@
 			if(!slot)return;
 			slot.dataset.profilePreview=src;
 			slot.dataset.profileLabel=file.name;
-			slot.querySelector('img').src=src;
-			slot.querySelector('img').alt=file.name;
-			slot.querySelector('span').textContent=file.name;
+			const fileName=slot.querySelector('.co-r-profile-file-name');
+			if(fileName)fileName.textContent=file.name;
 			profileDraft.documentImages={...(profileDraft.documentImages||{}),[slotKey]:src};
 		}).catch(()=>notify('图片读取失败，请重新选择'));
 	});

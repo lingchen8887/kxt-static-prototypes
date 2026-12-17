@@ -4,7 +4,6 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>跨信通 · 德国VAT资料填写</title>
-	<link rel="icon" href="../favicon.svg" type="image/svg+xml">
 	<link rel="stylesheet" href="style.css">
 	<link rel="stylesheet" href="document-example.css">
 	<link rel="stylesheet" href="progress.css">
@@ -101,8 +100,9 @@
 		<section class="progress-dialog" role="dialog" aria-modal="true" aria-labelledby="progressTitle">
 			<header><h2 id="progressTitle">查看服务进度</h2><button class="icon-button" id="closeProgress" aria-label="关闭服务进度">×</button></header>
 			<div class="progress-dialog-body">
-				<div class="progress-overview"><div class="progress-summary"><div class="status-orbit"><span id="progressCurrent"></span></div><div class="urge-row"><button class="outline" id="urgeProgress">催进度</button><span class="urge-info" title="提醒资料专员关注当前服务进度">i</span></div></div><ol class="phase-track" id="phaseTrack"></ol></div>
-				<div class="progress-details"><section><h3>服务单信息</h3><dl id="progressServiceInfo"></dl></section><section><h3>进度明细</h3><ol class="progress-timeline" id="progressTimeline"></ol></section></div>
+				<ol class="phase-track" id="phaseTrack" aria-label="服务流程节段"></ol>
+				<div class="phase-substates" id="phaseStates" aria-label="当前节段状态"></div>
+				<section class="progress-order-section"><h3>服务单信息</h3><dl id="progressServiceInfo"></dl></section>
 			</div>
 			<footer><button id="closeProgressFooter">关闭</button></footer>
 		</section>
@@ -135,16 +135,17 @@
 		<footer class="guide-composer"><div class="guide-input-wrap"><textarea id="guideInput" rows="2" maxlength="300" placeholder="告诉我您需要填写、核对或修改的资料…"></textarea><button type="button" class="primary" id="guideSend" aria-label="发送给跨小通">发送</button></div><p>跨小通为演示助手，内容仅供参考，请以实际资料要求为准。</p><button type="button" class="guide-handle" id="guideHandle" aria-label="收起跨小通"><span>‹</span></button></footer>
 	</aside>
 	<div id="toast" role="status" hidden></div>
-	<div class="overlay progress-overlay" id="progressMaterialModal" hidden>
-		<section class="progress-material-dialog" role="dialog" aria-modal="true" aria-labelledby="progressMaterialTitle">
-			<header><div><h2 id="progressMaterialTitle"></h2><p id="progressMaterialSubtitle"></p></div><button class="icon-button" id="closeProgressMaterial" aria-label="关闭服务单档案">×</button></header>
+	<div class="overlay progress-drawer-overlay" id="progressMaterialModal" hidden>
+		<section class="progress-material-drawer" role="dialog" aria-modal="true" aria-labelledby="progressMaterialTitle" aria-label="查看详情">
+			<header><h2 id="progressMaterialTitle"></h2><button class="icon-button" id="closeProgressMaterial" aria-label="关闭查看详情">×</button></header>
+			<p class="progress-material-subtitle" id="progressMaterialSubtitle"></p>
 			<nav class="progress-material-tabs" id="progressMaterialTabs" role="tablist" aria-label="服务单档案">
 				<button type="button" class="is-active" data-material-tab="basic" role="tab" aria-selected="true">基础资料</button>
 				<button type="button" data-material-tab="credentials" role="tab" aria-selected="false">办理凭证</button>
 				<button type="button" data-material-tab="tax" role="tab" aria-selected="false">税号结果</button>
 			</nav>
 			<div class="progress-material-body" id="progressMaterialBody"></div>
-			<footer><button id="backProgressMaterial">返回进度查询</button></footer>
+			<footer><button id="backProgressMaterial">关闭</button></footer>
 		</section>
 	</div>
 	<script src="assets/icons.js"></script>
