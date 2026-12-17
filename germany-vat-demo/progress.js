@@ -153,8 +153,8 @@
 			return `<li class="${done?'done':''} ${active?'active':''} ${active&&exceptions.has(record.status)?'exception':''}" ${active?'aria-current="step"':''}><div class="phase-circle">${done?'✓':index+1}</div><div class="phase-label">${phase.name}</div></li>`;
 		}).join('');
 		$('#phaseStates').innerHTML=phases[record.phase].states.map(status=>{
-			const state=status===record.status?'active':phases[record.phase].states.indexOf(status)<phases[record.phase].states.indexOf(record.status)?'done':'future';
-			return `<span class="phase-substate ${state} ${exceptions.has(status)?'exception':''}">${state==='active'?icon('check'):''}${status}</span>`;
+			const state=status===record.status?'active':'future';
+			return `<span class="phase-substate ${state}">${state==='active'?icon('check'):''}${status}</span>`;
 		}).join('');
 		$('#progressServiceInfo').innerHTML=[['国家/地区',record.country],['服务单号',record.id],['服务类型',record.type],['服务时长','1年'],['公司名称',record.company],['税号',record.tax]].map(([label,value])=>`<dt>${label}</dt><dd class="${['公司名称','税号'].includes(label)?'emphasis':''}">${value}</dd>`).join('');
 		$('#progressModal').hidden=false;document.body.style.overflow='hidden';$('#closeProgress').focus();
