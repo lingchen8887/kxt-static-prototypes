@@ -167,11 +167,16 @@
 			?'<span class="progress-complete-state"><svg class="icon" aria-hidden="true"><use href="#icon-circle-check"></use></svg>服务已完成</span>'
 			:`<button type="button" class="progress-remind-button${reminded?' is-sent':''}" data-progress-remind ${reminded?'disabled':''}><svg class="icon" aria-hidden="true"><use href="#icon-clock-3"></use></svg>${reminded?'已催一催':'催一催'}</button>`;
 		const summary=`<div class="progress-time-summary ${isComplete?'is-complete':'is-pending'}"><div class="progress-time-icon"><svg class="icon" aria-hidden="true"><use href="#icon-${isComplete?'circle-check':'clock'}"></use></svg></div><div class="progress-time-copy"><span>${isComplete?'完成时间':'预计完成时间'}</span><strong>${isComplete?record.completionTime:record.estimatedCompletion}</strong><small>${isComplete?'该服务单已完成，结果可在“税号结果”中查看。':'预计时间仅供参考，实际进度以税局审核及资料完整度为准。'}</small></div><div class="progress-time-action">${action}</div></div>`;
-		const phasesMarkup=`<ol class="phase-track" id="phaseTrack" aria-label="服务流程节段">${phases.map((phase,index)=>{
+		const phasesMarkup=`<div class="phase-hierarchy-head"><span>服务阶段</span><span>阶段内节点</span></div><ol class="phase-track" id="phaseTrack" aria-label="服务流程节段">${phases.map((phase,index)=>{
 			const done=index<record.phase||(record.status==='已下号'&&index===record.phase);
 			const active=index===record.phase&&record.status!=='已下号';
-			return `<li class="${done?'done':''} ${active?'active':''} ${active&&exceptions.has(record.status)?'exception':''}" ${active?'aria-current="step"':''}><div class="phase-circle">${done?'✓':index+1}</div><div class="phase-label">${phase.name}</div></li>`;
-		}).join('')}</ol><div class="phase-substates" id="phaseStates" aria-label="当前节段状态">${phases[record.phase].states.map(status=>{
+			const phaseStates=phase.states.map(status=>{
+				const nodeActive=status===record.status;
+				const nodeDone=done&&!nodeActive;
+				return `<span class="phase-node ${nodeActive?'active':''} ${nodeDone?'done':''}">${nodeActive?icon('check'):nodeDone?icon('check'):''}${status}</span>`;
+			}).join('');
+			return `<li class="${done?'done':''} ${active?'active':''} ${active&&exceptions.has(record.status)?'exception':''}" ${active?'aria-current="step"':''}><div class="phase-circle">${done?'✓':index+1}</div><div class="phase-label">${phase.name}</div><div class="phase-node-caption">节点</div><div class="phase-node-list">${phaseStates}</div></li>`;
+		}).join('')}</ol><div class="phase-substates" id="phaseStates" aria-label="当前阶段节点"><span class="phase-substates-title">${phases[record.phase].name} · 节点状态</span>${phases[record.phase].states.map(status=>{
 			const state=status===record.status?'active':'future';
 			return `<span class="phase-substate ${state}">${state==='active'?icon('check'):''}${status}</span>`;
 		}).join('')}</div>`;
